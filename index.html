@@ -1,0 +1,1363 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Little Universe Called Sabuu ♡</title>
+
+  <!-- Google Fonts: Cormorant Garamond (Editorial Serif), Caveat (Handwritten Script), Inter (Clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js (r128) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            midnight: '#040711',
+            navy: '#070d1d',
+            gold: '#e8c97a',
+            'gold-light': '#f5dfa2',
+            botanical: '#2d4a3e',
+            blush: '#f4c2c2',
+            ivory: '#faf6f0',
+            lavender: '#3b2d54',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            script: ['"Caveat"', 'cursive'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ========================================================================
+       MASTER CINEMATIC STYLES & DESIGN TOKENS
+       ======================================================================== */
+    :root {
+      --bg-midnight: #040711;
+      --bg-navy: #070d1d;
+      --gold: #e8c97a;
+      --gold-light: #f5dfa2;
+      --botanical: #2d4a3e;
+      --blush: #f4c2c2;
+      --ivory: #faf6f0;
+      --lavender: #3b2d54;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-midnight);
+      color: var(--ivory);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle film grain overlay */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0.035;
+      background-image: radial-gradient(rgba(255,255,255,0.4) 1px, transparent 0);
+      background-size: 4px 4px;
+    }
+
+    /* Soft text glow for champagne gold titles */
+    .glow-gold {
+      text-shadow: 0 0 24px rgba(232, 201, 122, 0.45), 0 0 60px rgba(232, 201, 122, 0.18);
+    }
+
+    .glow-blush {
+      text-shadow: 0 0 28px rgba(244, 194, 194, 0.4);
+    }
+
+    /* Scroll reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Textured Ivory Letter Paper */
+    .paper-texture {
+      background-color: #faf6f0;
+      background-image:
+        radial-gradient(rgba(180, 155, 115, 0.08) 1px, transparent 0),
+        linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(242, 234, 220, 0.45) 100%);
+      background-size: 18px 18px, 100% 100%;
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.55),
+        0 10px 25px rgba(0, 0, 0, 0.25),
+        inset 0 0 60px rgba(186, 158, 112, 0.12);
+    }
+
+    /* Realistic Envelope Animation */
+    .envelope-wrapper {
+      perspective: 1200px;
+    }
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .envelope-wrapper.open .envelope-flap {
+      transform: rotateX(180deg);
+    }
+    .envelope-letter {
+      transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s,
+                  opacity 0.8s ease 0.35s;
+    }
+    .envelope-wrapper.open .envelope-letter {
+      transform: translateY(-20px);
+      opacity: 1;
+    }
+
+    /* Wax Seal Pulse */
+    @keyframes sealPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(232, 201, 122, 0.45); }
+      50% { box-shadow: 0 0 0 12px rgba(232, 201, 122, 0); }
+    }
+    .wax-seal {
+      animation: sealPulse 2.8s infinite ease-in-out;
+      background: radial-gradient(circle at 32% 30%, #f5dfa2, #c9a14a 60%, #8f6b24 100%);
+    }
+
+    /* Classified Stamp Drop */
+    @keyframes stampLand {
+      0% { transform: scale(2.8) rotate(-18deg); opacity: 0; }
+      70% { transform: scale(0.95) rotate(-8deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-9deg); opacity: 1; }
+    }
+    .stamp-animated {
+      animation: stampLand 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Floating dust particle animation for ambient sections */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0) translateX(0); }
+      50% { transform: translateY(-14px) translateX(6px); }
+    }
+    .float-slow {
+      animation: floatSlow 6s ease-in-out infinite;
+    }
+
+    /* Flower Bloom CSS Transition for Section 8 */
+    .bloom-petal {
+      transform-origin: 100px 140px;
+      transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 1s ease;
+    }
+    .flower-bloomed .petal-l1 { transform: rotate(-48deg) scale(1.08); }
+    .flower-bloomed .petal-r1 { transform: rotate(48deg) scale(1.08); }
+    .flower-bloomed .petal-l2 { transform: rotate(-28deg) scale(1.1); }
+    .flower-bloomed .petal-r2 { transform: rotate(28deg) scale(1.1); }
+    .flower-bloomed .petal-l3 { transform: rotate(-12deg) scale(1.08); }
+    .flower-bloomed .petal-r3 { transform: rotate(12deg) scale(1.08); }
+    .flower-bloomed .petal-c { transform: translateY(-6px) scale(1.12); }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #040711;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(232, 201, 122, 0.35);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(232, 201, 122, 0.6);
+    }
+
+    /* Audio wave bar animation */
+    @keyframes waveBar {
+      0%, 100% { height: 22%; }
+      50% { height: 95%; }
+    }
+    .wave-active span {
+      animation: waveBar 1.1s ease-in-out infinite;
+    }
+
+    /* Reduced motion support */
+    @media (prefers-reduced-motion: reduce) {
+      .reveal, .envelope-flap, .envelope-letter, .bloom-petal {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-midnight text-ivory selection:bg-gold/30 selection:text-gold-light">
+  <div class="film-grain"></div>
+
+  <!-- ======================================================================
+       PERSISTENT FLOATING AUDIO BAR (TOP RIGHT)
+       ====================================================================== -->
+  <div id="audioBar" class="fixed top-4 right-4 z-50 flex items-center gap-2.5 rounded-full bg-navy/75 backdrop-blur-md border border-gold/25 px-3.5 py-2 shadow-xl">
+    <button id="audioToggleBtn" aria-label="Toggle ambient music" class="flex items-center justify-center w-8 h-8 rounded-full bg-gold/15 hover:bg-gold/30 text-gold transition-all active:scale-95">
+      <svg id="audioPlayIcon" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      <svg id="audioPauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+    </button>
+    <div class="hidden sm:flex flex-col leading-none pr-1">
+      <span class="text-[10px] tracking-[0.2em] uppercase text-gold/80 font-medium">Ambient</span>
+      <span id="audioStatusLabel" class="text-[11px] text-ivory/70">Tap to play</span>
+    </div>
+    <input id="audioVolume" type="range" min="0" max="1" step="0.02" value="0.4" aria-label="Volume" class="w-14 sm:w-20 accent-[#e8c97a] h-1 rounded-lg cursor-pointer" />
+  </div>
+
+  <!-- Subtle Chapter Progress Dots (Right Edge on Desktop) -->
+  <nav id="chapterNav" aria-label="Chapter progress" class="hidden md:flex fixed right-4 top-1/2 -translate-y-1/2 z-40 flex-col gap-2.5">
+    <a href="#opening" class="w-2 h-2 rounded-full bg-gold/40 hover:bg-gold transition-all" title="Opening"></a>
+    <a href="#envelope" class="w-2 h-2 rounded-full bg-gold/25 hover:bg-gold transition-all" title="Envelope"></a>
+    <a href="#letter" class="w-2 h-2 rounded-full bg-gold/25 hover:bg-gold transition-all" title="Letter"></a>
+    <a href="#apology" class="w-2 h-2 rounded-full bg-gold/25 hover:bg-gold transition-all" title="Apology"></a>
+    <a href="#report" class="w-2 h-2 rounded-full bg-gold/25 hover:bg-gold transition-all" title="Confidential Report"></a>
+    <a href="#wishes" class="w-2 h-2 rounded-full bg-gold/25 hover:bg-gold transition-all" title="12 Wishes"></a>
+    <a href="#garden" class="w-2 h-2 rounded-full bg-gold/25 hover:bg-gold transition-all" title="Lotus Garden"></a>
+    <a href="#reminder" class="w-2 h-2 rounded-full bg-gold/25 hover:bg-gold transition-all" title="Reminder"></a>
+    <a href="#music" class="w-2 h-2 rounded-full bg-gold/25 hover:bg-gold transition-all" title="Music"></a>
+    <a href="#promises" class="w-2 h-2 rounded-full bg-gold/25 hover:bg-gold transition-all" title="Promises"></a>
+    <a href="#embrace" class="w-2 h-2 rounded-full bg-gold/25 hover:bg-gold transition-all" title="Embrace"></a>
+    <a href="#finale" class="w-2 h-2 rounded-full bg-gold/25 hover:bg-gold transition-all" title="Finale"></a>
+  </nav>
+
+  <!-- ======================================================================
+       1. OPENING — BEFORE THE NEW YEAR
+       ====================================================================== -->
+  <section id="opening" class="relative w-full min-h-screen flex items-center justify-center overflow-hidden bg-midnight">
+    <!-- Starfield Canvas -->
+    <canvas id="starfieldCanvas" class="absolute inset-0 w-full h-full"></canvas>
+
+    <!-- Atmospheric Radial Light -->
+    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 50% 45%, rgba(232,201,122,0.12) 0%, rgba(59,45,84,0.12) 38%, rgba(4,7,17,0.85) 85%);"></div>
+
+    <!-- Poetic Timed Reveal Overlay -->
+    <div class="relative z-10 text-center px-6 max-w-3xl mx-auto">
+      <p id="openingLine1" class="text-xs sm:text-sm tracking-[0.35em] uppercase text-gold/80 mb-5 opacity-0 transition-opacity duration-1000">
+        31 December, 2026
+      </p>
+      <h2 id="openingLine2" class="font-serif text-2xl sm:text-4xl md:text-5xl font-light text-ivory/90 leading-relaxed mb-4 opacity-0 transition-opacity duration-1000">
+        One more year is coming to an end...
+      </h2>
+      <p id="openingLine3" class="font-serif italic text-xl sm:text-3xl text-ivory/75 mb-4 opacity-0 transition-opacity duration-1000">
+        And before the next chapter begins...
+      </p>
+      <p id="openingLine4" class="font-serif text-lg sm:text-2xl text-blush/90 mb-8 opacity-0 transition-opacity duration-1000">
+        There's someone I want to make smile.
+      </p>
+
+      <div id="openingTitleBlock" class="opacity-0 scale-95 transition-all duration-1000 ease-out">
+        <h1 class="font-serif text-5xl sm:text-7xl md:text-8xl font-light tracking-[0.14em] text-gold-light glow-gold mb-4">
+          SABUU <span class="text-blush">♡</span>
+        </h1>
+        <p class="text-xs sm:text-sm tracking-[0.3em] uppercase text-ivory/60 mb-10">
+          A Little Universe · New Year 2027
+        </p>
+        <a href="#envelope" class="inline-flex items-center gap-3 px-7 py-3.5 rounded-full border border-gold/40 bg-gold/10 hover:bg-gold/20 text-gold-light text-xs tracking-[0.25em] uppercase transition-all duration-300 backdrop-blur-sm">
+          <span>Begin the Journey</span>
+          <svg class="w-4 h-4 animate-bounce" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       2. PERSONAL INTRODUCTION — THE ENVELOPE
+       ====================================================================== -->
+  <section id="envelope" class="relative w-full min-h-screen flex flex-col items-center justify-center px-5 py-24 overflow-hidden bg-gradient-to-b from-midnight via-navy to-midnight">
+    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 50% 50%, rgba(232,201,122,0.08) 0%, transparent 65%);"></div>
+
+    <div class="reveal text-center mb-10">
+      <p class="text-[11px] tracking-[0.35em] uppercase text-gold/75 mb-2">Chapter I · A Personal Note</p>
+      <h2 class="font-serif text-3xl sm:text-5xl text-ivory font-light">Something Waiting For You</h2>
+    </div>
+
+    <div id="envelopeWrapper" class="reveal envelope-wrapper relative w-full max-w-xl mx-auto">
+      <!-- Closed/Opening Envelope Visual -->
+      <div id="envelopeShell" class="relative rounded-2xl overflow-hidden paper-texture p-6 sm:p-10 text-slate-800 border border-gold/30 cursor-pointer" role="button" tabindex="0" aria-label="Open envelope">
+        <!-- Decorative Top Flap -->
+        <div class="envelope-flap absolute top-0 left-0 right-0 h-28 bg-gradient-to-b from-[#ede3d0] to-[#faf6f0] border-b border-gold/25 flex items-end justify-center pb-3 z-20 pointer-events-none" style="clip-path: polygon(0 0, 100% 0, 50% 100%);"></div>
+
+        <!-- Wax Seal Button -->
+        <div id="waxSealBtn" class="relative z-30 flex flex-col items-center justify-center my-6 transition-opacity duration-500">
+          <div class="wax-seal w-16 h-16 rounded-full flex items-center justify-center shadow-lg border border-gold-light/60 text-midnight font-serif text-2xl font-semibold">
+            S
+          </div>
+          <p class="mt-4 text-xs tracking-[0.25em] uppercase text-slate-500">Tap the wax seal to open</p>
+        </div>
+
+        <!-- Revealed Letter Inside Envelope -->
+        <div id="envelopeLetter" class="hidden opacity-0 envelope-letter relative z-10 text-left space-y-4 font-script text-2xl sm:text-[26px] leading-relaxed text-slate-800 pt-2">
+          <p class="font-semibold text-[#7a5824]">Heyyy, Sabuuuu! ❤️</p>
+          <p>Sooo, before we step into another year, I wanted to do something a little different for you.</p>
+          <p>This little world contains a few things I've wanted to tell you, some wishes for your happiness, a little bit of my nonsense and a whole lot of love.</p>
+          <p>I hope this makes you smile, laugh a little and feel just how special you are.</p>
+          <p>Take your time exploring everything.</p>
+          <p>Every little detail has been created especially for you.</p>
+          <p class="pt-2">Ready, Sabuu?<br/>Let's begin. ♡</p>
+
+          <div class="pt-6 text-center font-sans">
+            <a href="#letter" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-midnight text-gold-light text-xs tracking-[0.25em] uppercase hover:bg-navy shadow-lg transition-all">
+              OPEN YOUR LITTLE UNIVERSE
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       3. THE HEARTFELT LETTER
+       ====================================================================== -->
+  <section id="letter" class="relative w-full min-h-screen flex items-center justify-center px-5 py-24 bg-gradient-to-b from-midnight via-[#0b1020] to-midnight">
+    <div class="reveal w-full max-w-2xl paper-texture rounded-2xl p-8 sm:p-14 text-slate-800 relative overflow-hidden">
+      <!-- Subtle warm corner glow -->
+      <div class="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-gold/15 blur-3xl pointer-events-none"></div>
+      <div class="flex items-center justify-between border-b border-amber-900/15 pb-4 mb-8">
+        <span class="text-[11px] tracking-[0.3em] uppercase text-amber-900/60 font-sans">Chapter II · Gratitude</span>
+        <span class="font-serif italic text-amber-900/60 text-sm">31 Dec 2026</span>
+      </div>
+
+      <div class="font-script text-2xl sm:text-[27px] leading-[1.55] space-y-5 text-slate-800">
+        <p class="text-3xl sm:text-4xl text-[#7a5824] font-semibold">Happy New Yearrr, my Sabuuuu! ❤️</p>
+        <p>Another year is ending, and before we welcome 2027, I want to tell you how grateful I am to have you in my life.</p>
+        <p>I hope this year brings you the happiness you deserve, the peace you've been searching for, beautiful opportunities and countless reasons to smile.</p>
+        <p>I hope you achieve everything you've been dreaming about.</p>
+        <p>I hope you never stop believing in yourself, never stop chasing your dreams and never forget how wonderful you are.</p>
+        <p>I hope your ordinary days become beautiful memories and your difficult days become easier.</p>
+        <p>I wish you laughter that comes naturally, happiness that stays and moments that make you feel truly alive.</p>
+        <p>And I hope this new year gives us more beautiful memories, more understanding, more patience and more reasons to be happy together.</p>
+        <p class="pt-3">Thank you for being you, Sabuu.</p>
+        <p class="font-semibold text-[#7a5824]">You are a very special part of my life.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       4. THE APOLOGY — SOMETHING FROM MY HEART
+       ====================================================================== -->
+  <section id="apology" class="relative w-full min-h-screen flex items-center justify-center px-5 py-24 bg-[#faf6f0] text-slate-800">
+    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 50% 30%, rgba(232,201,122,0.22) 0%, rgba(250,246,240,0) 65%);"></div>
+    <div class="reveal relative z-10 w-full max-w-2xl bg-white/70 backdrop-blur-sm border border-amber-900/10 rounded-3xl p-8 sm:p-14 shadow-2xl">
+      <p class="text-[11px] tracking-[0.35em] uppercase text-amber-900/55 mb-3">Chapter III · Something From My Heart</p>
+      <h2 class="font-serif text-3xl sm:text-5xl font-light text-slate-900 mb-8 leading-tight">
+        Before we begin another chapter...
+      </h2>
+
+      <div class="space-y-5 font-serif text-lg sm:text-xl leading-relaxed text-slate-700">
+        <p>Sabuu, there's something I don't want to leave unsaid as we enter another year.</p>
+        <p>I'm genuinely sorry for every mistake I've made, for every moment I could have handled things better, for every time my words or actions might have hurt you, and for all those little things that I should have understood but didn't.</p>
+        <p>I know you already know the mistakes I'm talking about, and I don't want to repeat them or make excuses for them.</p>
+        <p>I recognise them, I regret them, and I truly want to learn from them.</p>
+        <p>You deserve patience, understanding, honesty and genuine effort.</p>
+        <p>I know saying sorry isn't enough. I want to show you through my actions that I am learning, growing and trying to become better.</p>
+        <p>I want to listen more carefully, understand you better, communicate more thoughtfully and never take your feelings for granted.</p>
+        <p class="italic text-slate-900">I'm not promising to be perfect.<br/>I'm promising to take responsibility, keep learning and make a genuine effort.</p>
+        <p>I'm sorry, Sabuu. Truly.</p>
+        <p>And thank you for being you. ❤️</p>
+      </div>
+
+      <div class="mt-10 pt-6 border-t border-amber-900/15">
+        <p class="font-serif italic text-xl sm:text-2xl text-[#7a5824] text-center">
+          “Some words are easy to write. Becoming better is what makes them meaningful.”
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       5. SMALL FUNNY SURPRISE — THE OFFICIAL REPORT
+       ====================================================================== -->
+  <section id="report" class="relative w-full min-h-screen flex items-center justify-center px-5 py-24 bg-gradient-to-b from-navy via-[#0a0f1d] to-midnight overflow-hidden">
+    <!-- Confetti canvas for stamp surprise -->
+    <canvas id="confettiCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+    <div class="reveal relative z-10 w-full max-w-xl bg-[#f4efe6] text-slate-900 rounded-xl p-7 sm:p-11 shadow-2xl border-2 border-gold/40">
+      <!-- Stamp -->
+      <div id="classifiedStamp" class="absolute top-5 right-4 sm:top-7 sm:right-7 border-2 border-red-700 text-red-700 px-3 py-1 text-[10px] sm:text-xs font-bold tracking-[0.2em] uppercase rounded opacity-0 select-none pointer-events-none">
+        CLASSIFIED:<br/>TOP SECRET
+      </div>
+
+      <div class="border-b-2 border-slate-900/80 pb-4 mb-6 pr-24">
+        <p class="text-[10px] tracking-[0.3em] uppercase text-slate-500 font-semibold">Department of Serious Affairs · File #2027-S</p>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+          CONFIDENTIAL REPORT: SABUU
+        </h2>
+      </div>
+
+      <p class="text-sm sm:text-base text-slate-700 mb-5">
+        After extensive investigation, the following facts have been confirmed:
+      </p>
+
+      <ul class="space-y-3 mb-7 text-sm sm:text-base font-medium text-slate-800">
+        <li class="flex items-start gap-3"><span class="text-gold bg-midnight w-5 h-5 rounded-full flex items-center justify-center text-xs shrink-0 mt-0.5">1</span><span>Excessive cuteness.</span></li>
+        <li class="flex items-start gap-3"><span class="text-gold bg-midnight w-5 h-5 rounded-full flex items-center justify-center text-xs shrink-0 mt-0.5">2</span><span>Unnecessary talent for stealing attention.</span></li>
+        <li class="flex items-start gap-3"><span class="text-gold bg-midnight w-5 h-5 rounded-full flex items-center justify-center text-xs shrink-0 mt-0.5">3</span><span>Suspiciously beautiful smile.</span></li>
+        <li class="flex items-start gap-3"><span class="text-gold bg-midnight w-5 h-5 rounded-full flex items-center justify-center text-xs shrink-0 mt-0.5">4</span><span>High probability of making someone smile randomly.</span></li>
+      </ul>
+
+      <div class="bg-slate-900/5 border-l-4 border-[#c9a14a] p-4 rounded-r-lg mb-6">
+        <p class="text-[11px] uppercase tracking-[0.25em] text-slate-500 font-semibold">Final Verdict</p>
+        <p class="font-serif italic text-xl text-slate-900 mt-1">“Too adorable to be investigated further.”</p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <p class="font-script text-2xl text-slate-800">Signed: Your favourite idiot. 😂</p>
+        <button id="stampBtn" class="px-4 py-2 rounded-full bg-midnight text-gold-light text-[11px] tracking-[0.2em] uppercase hover:bg-navy transition-all active:scale-95">
+          Stamp & Verify
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       6. THE 2027 WISHES — TWELVE CHAPTERS
+       ====================================================================== -->
+  <section id="wishes" class="relative w-full min-h-screen flex flex-col items-center justify-center px-5 py-24 transition-colors duration-1000" style="background: radial-gradient(circle at 50% 40%, #161e38 0%, #040711 85%);">
+    <div class="reveal text-center max-w-2xl mx-auto mb-12">
+      <p class="text-[11px] tracking-[0.35em] uppercase text-gold/75 mb-2">Chapter V · Twelve Months</p>
+      <h2 class="font-serif text-3xl sm:text-5xl text-ivory font-light">2027 Wishes</h2>
+      <p class="text-xs sm:text-sm text-ivory/60 mt-3">Tap any luminous number to open that month’s chapter.</p>
+    </div>
+
+    <!-- 12 Luminous Numbers Grid -->
+    <div id="monthsGrid" class="reveal grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4 sm:gap-5 max-w-3xl w-full mb-12"></div>
+
+    <!-- Active Month Wish Display -->
+    <div id="wishDisplay" class="reveal w-full max-w-2xl min-h-[150px] flex flex-col items-center justify-center text-center rounded-2xl border border-gold/25 bg-navy/55 backdrop-blur-md px-7 py-9 shadow-2xl transition-all duration-500">
+      <p id="wishMonthLabel" class="text-xs tracking-[0.35em] uppercase text-gold mb-3">JANUARY</p>
+      <p id="wishText" class="font-serif italic text-2xl sm:text-3xl text-ivory/95 leading-relaxed">
+        “May this year begin with beautiful moments and endless happiness.”
+      </p>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       7. THE MAIN VISUAL MASTERPIECE — REALISTIC 3D LOTUS GARDEN (THREE.JS)
+       ====================================================================== -->
+  <section id="garden" class="relative w-full h-screen min-h-[680px] overflow-hidden bg-midnight">
+    <!-- Three.js WebGL Mount -->
+    <div id="lotusCanvasContainer" class="absolute inset-0 w-full h-full"></div>
+
+    <!-- Soft top/bottom vignette overlays for readability -->
+    <div class="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-midnight/85 to-transparent pointer-events-none"></div>
+    <div class="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-midnight via-midnight/75 to-transparent pointer-events-none"></div>
+
+    <!-- Header Overlay -->
+    <div class="absolute top-6 left-1/2 -translate-x-1/2 z-10 text-center px-4 w-full max-w-xl pointer-events-none">
+      <p class="text-[11px] tracking-[0.35em] uppercase text-gold/80 mb-1">Chapter VI · Botanical Sanctuary</p>
+      <h2 class="font-serif text-3xl sm:text-4xl text-ivory font-light glow-gold">The Moonlit Lotus Garden</h2>
+      <p class="text-[11px] text-ivory/65 mt-1">Tap any blooming lotus on the pond</p>
+    </div>
+
+    <!-- Flower Click Message Toast -->
+    <div id="lotusMessageToast" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none opacity-0 scale-95 transition-all duration-500">
+      <div class="px-6 py-3.5 rounded-full bg-navy/85 backdrop-blur-md border border-blush/40 shadow-2xl text-center">
+        <p id="lotusMessageText" class="font-serif italic text-xl sm:text-2xl text-blush"></p>
+      </div>
+    </div>
+
+    <!-- Camera Presets & Main Quote -->
+    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 w-full max-w-3xl px-5 text-center space-y-5">
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button data-cam="macro" class="cam-btn px-4 py-1.5 rounded-full text-[11px] tracking-[0.2em] uppercase border border-gold/40 bg-navy/70 hover:bg-gold/25 text-gold-light backdrop-blur-sm transition-all">Macro Petal</button>
+        <button data-cam="bloom" class="cam-btn px-4 py-1.5 rounded-full text-[11px] tracking-[0.2em] uppercase border border-gold/40 bg-navy/70 hover:bg-gold/25 text-gold-light backdrop-blur-sm transition-all">Blooming Lotus</button>
+        <button data-cam="pond" class="cam-btn px-4 py-1.5 rounded-full text-[11px] tracking-[0.2em] uppercase border border-gold/40 bg-gold/25 text-gold-light backdrop-blur-sm transition-all">Full Pond</button>
+        <button data-cam="garden" class="cam-btn px-4 py-1.5 rounded-full text-[11px] tracking-[0.2em] uppercase border border-gold/40 bg-navy/70 hover:bg-gold/25 text-gold-light backdrop-blur-sm transition-all">Garden View</button>
+      </div>
+
+      <p class="font-serif italic text-base sm:text-xl text-ivory/90 leading-relaxed max-w-2xl mx-auto">
+        “If I could give you one thing for 2027, it would be the ability to see yourself through my eyes, so you could understand how beautiful and special you are.”
+      </p>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       8. A LITTLE SMILE — THE COMPLIMENT MOMENT
+       ====================================================================== -->
+  <section id="reminder" class="relative w-full min-h-[85vh] flex flex-col items-center justify-center px-5 py-24 bg-gradient-to-b from-midnight via-[#121626] to-midnight text-center">
+    <div id="bloomFlowerWrap" class="reveal flex flex-col items-center">
+      <!-- Minimal Animated Botanical Lotus SVG -->
+      <svg class="w-48 h-48 sm:w-56 sm:h-56 mb-6 drop-shadow-[0_0_25px_rgba(244,194,194,0.3)]" viewBox="0 0 200 180" fill="none">
+        <defs>
+          <linearGradient id="petalGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#faf6f0"/>
+            <stop offset="55%" stop-color="#f4c2c2"/>
+            <stop offset="100%" stop-color="#b56f7c"/>
+          </linearGradient>
+        </defs>
+        <path class="bloom-petal petal-l1" d="M100 140 C65 130, 35 100, 48 65 C70 80, 90 105, 100 140Z" fill="url(#petalGrad)" opacity="0.72"/>
+        <path class="bloom-petal petal-r1" d="M100 140 C135 130, 165 100, 152 65 C130 80, 110 105, 100 140Z" fill="url(#petalGrad)" opacity="0.72"/>
+        <path class="bloom-petal petal-l2" d="M100 140 C70 118, 52 80, 68 45 C84 68, 95 100, 100 140Z" fill="url(#petalGrad)" opacity="0.86"/>
+        <path class="bloom-petal petal-r2" d="M100 140 C130 118, 148 80, 132 45 C116 68, 105 100, 100 140Z" fill="url(#petalGrad)" opacity="0.86"/>
+        <path class="bloom-petal petal-l3" d="M100 140 C78 108, 72 68, 86 35 C96 65, 98 105, 100 140Z" fill="url(#petalGrad)" opacity="0.95"/>
+        <path class="bloom-petal petal-r3" d="M100 140 C122 108, 128 68, 114 35 C104 65, 102 105, 100 140Z" fill="url(#petalGrad)" opacity="0.95"/>
+        <path class="bloom-petal petal-c" d="M100 140 C86 104, 86 58, 100 28 C114 58, 114 104, 100 140Z" fill="url(#petalGrad)"/>
+        <ellipse cx="100" cy="144" rx="42" ry="6" fill="#2d4a3e" opacity="0.7"/>
+      </svg>
+
+      <button id="reminderBtn" class="px-7 py-3.5 rounded-full border border-blush/50 bg-blush/10 hover:bg-blush/20 text-blush text-xs tracking-[0.25em] uppercase transition-all active:scale-95">
+        ONE LITTLE REMINDER ♡
+      </button>
+
+      <div id="reminderMessage" class="mt-8 max-w-md opacity-0 translate-y-4 transition-all duration-700 pointer-events-none">
+        <p class="font-serif italic text-2xl sm:text-3xl text-ivory/95 leading-relaxed">
+          Just in case you forgot today...<br/>
+          <span class="text-gold-light">You're wonderful, Sabuu.</span><br/>
+          <span class="text-lg sm:text-xl text-ivory/75 not-italic block mt-3">And yes, this is an official reminder. No arguments accepted. 😂❤️</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       9. HER FAVOURITE MUSIC & FLOWERS (BARTIKA EAM RAI TRIBUTE)
+       ====================================================================== -->
+  <section id="music" class="relative w-full min-h-[85vh] flex items-center justify-center px-5 py-24 bg-gradient-to-b from-midnight via-lavender/45 to-midnight">
+    <div class="reveal w-full max-w-xl rounded-3xl bg-navy/70 backdrop-blur-xl border border-gold/25 p-7 sm:p-10 shadow-2xl relative overflow-hidden">
+      <!-- Subtle pulsing lotus glow -->
+      <div id="musicLotusGlow" class="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-blush/15 blur-3xl transition-transform duration-700 pointer-events-none"></div>
+
+      <p class="text-[11px] tracking-[0.3em] uppercase text-gold/80 mb-2">Chapter VIII · Sound & Petals</p>
+      <h2 class="font-serif text-3xl text-ivory font-light mb-1">A Quiet Melody</h2>
+      <p class="text-xs text-ivory/60 mb-7">Inspired by the calm indie warmth of Bartika Eam Rai</p>
+
+      <!-- Waveform Visualizer -->
+      <div id="waveformBars" class="flex items-end justify-between gap-1.5 h-16 mb-6 px-2">
+        <span class="w-full bg-gradient-to-t from-gold/30 to-blush rounded-full h-[22%]" style="animation-delay:0.0s"></span>
+        <span class="w-full bg-gradient-to-t from-gold/30 to-blush rounded-full h-[35%]" style="animation-delay:0.15s"></span>
+        <span class="w-full bg-gradient-to-t from-gold/30 to-blush rounded-full h-[55%]" style="animation-delay:0.3s"></span>
+        <span class="w-full bg-gradient-to-t from-gold/30 to-blush rounded-full h-[28%]" style="animation-delay:0.45s"></span>
+        <span class="w-full bg-gradient-to-t from-gold/30 to-blush rounded-full h-[65%]" style="animation-delay:0.1s"></span>
+        <span class="w-full bg-gradient-to-t from-gold/30 to-blush rounded-full h-[40%]" style="animation-delay:0.25s"></span>
+        <span class="w-full bg-gradient-to-t from-gold/30 to-blush rounded-full h-[75%]" style="animation-delay:0.4s"></span>
+        <span class="w-full bg-gradient-to-t from-gold/30 to-blush rounded-full h-[30%]" style="animation-delay:0.55s"></span>
+        <span class="w-full bg-gradient-to-t from-gold/30 to-blush rounded-full h-[50%]" style="animation-delay:0.2s"></span>
+        <span class="w-full bg-gradient-to-t from-gold/30 to-blush rounded-full h-[25%]" style="animation-delay:0.35s"></span>
+        <span class="w-full bg-gradient-to-t from-gold/30 to-blush rounded-full h-[60%]" style="animation-delay:0.5s"></span>
+        <span class="w-full bg-gradient-to-t from-gold/30 to-blush rounded-full h-[32%]" style="animation-delay:0.12s"></span>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="w-full h-1.5 bg-ivory/15 rounded-full overflow-hidden mb-5">
+        <div id="musicProgress" class="h-full w-0 bg-gradient-to-r from-gold to-blush transition-all duration-300"></div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button id="playerPlayBtn" class="w-12 h-12 rounded-full bg-gold/20 hover:bg-gold/35 border border-gold/40 flex items-center justify-center text-gold-light transition-all active:scale-95">
+            <svg id="playerPlayIcon" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="playerPauseIcon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+          <div>
+            <p id="trackTitle" class="text-sm text-ivory font-medium">Midnight Acoustic Reverie</p>
+            <p class="text-[11px] text-ivory/55">Synthesized Ambient</p>
+          </div>
+        </div>
+
+        <label class="cursor-pointer px-3.5 py-2 rounded-full border border-ivory/20 hover:border-gold/50 text-[11px] tracking-[0.15em] uppercase text-ivory/80 transition-all">
+          Load your own audio
+          <input id="customAudioInput" type="file" accept="audio/*" class="hidden" />
+        </label>
+      </div>
+      <audio id="customAudioEl" class="hidden"></audio>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       10. PROMISES FOR THE NEW YEAR
+       ====================================================================== -->
+  <section id="promises" class="relative w-full min-h-screen flex flex-col items-center justify-center px-5 py-24 bg-gradient-to-b from-midnight via-navy to-midnight">
+    <div class="reveal text-center max-w-2xl mx-auto mb-12">
+      <p class="text-[11px] tracking-[0.35em] uppercase text-gold/75 mb-2">Chapter IX · Intentions</p>
+      <h2 class="font-serif text-3xl sm:text-5xl text-ivory font-light">A few things I want to do better...</h2>
+    </div>
+
+    <div class="reveal grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-2xl w-full mb-12">
+      <div class="px-5 py-3.5 rounded-xl bg-ivory/[0.04] border border-gold/20 text-ivory/90 text-sm sm:text-base flex items-center gap-3"><span class="text-gold">✦</span>Listen more carefully.</div>
+      <div class="px-5 py-3.5 rounded-xl bg-ivory/[0.04] border border-gold/20 text-ivory/90 text-sm sm:text-base flex items-center gap-3"><span class="text-gold">✦</span>Understand her feelings better.</div>
+      <div class="px-5 py-3.5 rounded-xl bg-ivory/[0.04] border border-gold/20 text-ivory/90 text-sm sm:text-base flex items-center gap-3"><span class="text-gold">✦</span>Be more patient.</div>
+      <div class="px-5 py-3.5 rounded-xl bg-ivory/[0.04] border border-gold/20 text-ivory/90 text-sm sm:text-base flex items-center gap-3"><span class="text-gold">✦</span>Communicate honestly.</div>
+      <div class="px-5 py-3.5 rounded-xl bg-ivory/[0.04] border border-gold/20 text-ivory/90 text-sm sm:text-base flex items-center gap-3"><span class="text-gold">✦</span>Put in genuine effort.</div>
+      <div class="px-5 py-3.5 rounded-xl bg-ivory/[0.04] border border-gold/20 text-ivory/90 text-sm sm:text-base flex items-center gap-3"><span class="text-gold">✦</span>Appreciate the little things.</div>
+      <div class="px-5 py-3.5 rounded-xl bg-ivory/[0.04] border border-gold/20 text-ivory/90 text-sm sm:text-base flex items-center gap-3"><span class="text-gold">✦</span>Make more beautiful memories.</div>
+      <div class="px-5 py-3.5 rounded-xl bg-ivory/[0.04] border border-gold/20 text-ivory/90 text-sm sm:text-base flex items-center gap-3"><span class="text-gold">✦</span>Learn from mistakes.</div>
+      <div class="px-5 py-3.5 rounded-xl bg-ivory/[0.04] border border-gold/20 text-ivory/90 text-sm sm:text-base flex items-center gap-3"><span class="text-gold">✦</span>Support her dreams.</div>
+      <div class="px-5 py-3.5 rounded-xl bg-ivory/[0.04] border border-gold/20 text-ivory/90 text-sm sm:text-base flex items-center gap-3"><span class="text-gold">✦</span>Never take her feelings for granted.</div>
+    </div>
+
+    <p class="reveal max-w-2xl text-center font-serif italic text-xl sm:text-2xl text-gold-light/95 leading-relaxed">
+      “I don't want 2027 to be about making beautiful promises alone. I want it to be about making those promises mean something through my actions.”
+    </p>
+  </section>
+
+  <!-- ======================================================================
+       11. THE CINEMATIC FINAL EMBRACE
+       ====================================================================== -->
+  <section id="embrace" class="relative w-full min-h-screen flex flex-col items-center justify-center px-5 py-24 overflow-hidden" style="background: linear-gradient(180deg, #040711 0%, #2a1f3d 42%, #4a2e45 78%, #040711 100%);">
+    <canvas id="petalsCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+    <!-- Minimal Artistic Silhouette of Two Figures -->
+    <div class="reveal relative z-10 mb-10 flex flex-col items-center">
+      <svg class="w-64 h-44 sm:w-72 sm:h-48 drop-shadow-[0_0_30px_rgba(244,194,194,0.45)]" viewBox="0 0 260 170" fill="none">
+        <defs>
+          <radialGradient id="embraceGlow" cx="50%" cy="55%" r="50%">
+            <stop offset="0%" stop-color="#f4c2c2" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#3b2d54" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="130" cy="92" r="72" fill="url(#embraceGlow)"/>
+        <!-- Left silhouette gently leaning in -->
+        <circle cx="118" cy="56" r="13" fill="#0d0a16"/>
+        <path d="M98 158 C96 118, 102 82, 118 76 C128 76, 134 90, 134 112 L134 158 Z" fill="#0d0a16"/>
+        <!-- Right silhouette -->
+        <circle cx="141" cy="60" r="12" fill="#0d0a16"/>
+        <path d="M126 158 L126 110 C126 88, 132 78, 142 78 C158 84, 162 118, 160 158 Z" fill="#0d0a16"/>
+        <!-- Gentle golden rim halo -->
+        <path d="M114 48 C126 38, 144 42, 148 56" stroke="#f5dfa2" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+      </svg>
+    </div>
+
+    <div class="reveal relative z-10 max-w-2xl text-center space-y-5 font-serif text-lg sm:text-2xl text-ivory/92 leading-relaxed">
+      <p>Even if I cannot be beside you at this exact moment, imagine this as my biggest hug for you.</p>
+      <p>A hug carrying every little wish, every apology, every beautiful thought and all the love I sometimes struggle to put into words.</p>
+      <p class="text-blush">I hope you smile more. I hope you achieve everything you dream of. I hope life is gentle with you.<br/>And I hope 2027 gives us countless beautiful memories.</p>
+      <p class="pt-6 text-2xl sm:text-3xl text-gold-light glow-gold font-medium">
+        नयाँ वर्षको शुभकामना, सब्बु। म तिमीलाई धेरै धेरै माया गर्छु। ❤️
+      </p>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       12. THE FINAL CINEMATIC ENDING — FIREWORKS
+       ====================================================================== -->
+  <section id="finale" class="relative w-full min-h-screen flex flex-col items-center justify-center px-5 py-24 overflow-hidden bg-midnight">
+    <canvas id="fireworksCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+    <div class="reveal relative z-10 text-center max-w-3xl mx-auto">
+      <p class="font-serif italic text-lg sm:text-2xl text-ivory/80 leading-relaxed mb-8">
+        And just like that, another chapter begins.<br/>
+        A new year. New memories. New dreams. And a thousand little reasons to smile.<br/>
+        Thank you for being part of my world, Sabuu.
+      </p>
+
+      <h2 class="font-serif text-4xl sm:text-6xl md:text-7xl text-gold-light glow-gold tracking-[0.1em] font-light mb-2">
+        HAPPY NEW YEAR 2027
+      </h2>
+      <p class="font-serif text-3xl sm:text-5xl text-blush glow-blush tracking-[0.12em] mb-6">
+        MY SABUU ♡
+      </p>
+      <p class="text-xs sm:text-sm tracking-[0.35em] uppercase text-ivory/65 mb-12">
+        Here's to another beautiful chapter.
+      </p>
+
+      <button id="replayBtn" class="px-8 py-3.5 rounded-full border border-gold/45 bg-gold/10 hover:bg-gold/25 text-gold-light text-xs tracking-[0.25em] uppercase transition-all backdrop-blur-sm">
+        Replay Journey
+      </button>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       JAVASCRIPT: AUDIO ENGINE, ANIMATIONS, THREE.JS LOTUS GARDEN & FIREWORKS
+       ====================================================================== -->
+  <script>
+    /* ----------------------------------------------------------------------
+       1. WEB AUDIO API AMBIENT SYNTHESIZER (NO FORCED AUTOPLAY)
+       ---------------------------------------------------------------------- */
+    const AudioEngine = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let chordTimer = null;
+      let isPlaying = false;
+      let usingCustomAudio = false;
+      const customEl = document.getElementById('customAudioEl');
+
+      const chords = [
+        [220.0, 261.63, 329.63, 392.0],  // Am7
+        [174.61, 220.0, 261.63, 329.63], // Fmaj7
+        [196.0, 246.94, 293.66, 392.0],  // G
+        [164.81, 196.0, 246.94, 329.63], // Em7
+      ];
+      let chordIdx = 0;
+
+      function ensureContext() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          ctx = new AC();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = parseFloat(document.getElementById('audioVolume').value || 0.4);
+          masterGain.connect(ctx.destination);
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+      }
+
+      function playPadChord() {
+        if (!ctx || !isPlaying || usingCustomAudio) return;
+        const now = ctx.currentTime;
+        const notes = chords[chordIdx % chords.length];
+        chordIdx++;
+
+        notes.forEach((freq) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.045, now + 1.2);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 4.6);
+        });
+      }
+
+      function playChime() {
+        ensureContext();
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.08);
+          g.gain.setValueAtTime(0.001, now + i * 0.08);
+          g.gain.exponentialRampToValueAtTime(0.08, now + i * 0.08 + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.45);
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.5);
+        });
+      }
+
+      function syncUI() {
+        const p1 = document.getElementById('audioPlayIcon');
+        const p2 = document.getElementById('audioPauseIcon');
+        const q1 = document.getElementById('playerPlayIcon');
+        const q2 = document.getElementById('playerPauseIcon');
+        const lbl = document.getElementById('audioStatusLabel');
+        const wave = document.getElementById('waveformBars');
+        const glow = document.getElementById('musicLotusGlow');
+
+        if (isPlaying) {
+          p1.classList.add('hidden'); p2.classList.remove('hidden');
+          q1.classList.add('hidden'); q2.classList.remove('hidden');
+          lbl.textContent = 'Playing';
+          wave.classList.add('wave-active');
+          glow.style.transform = 'scale(1.25)';
+        } else {
+          p1.classList.remove('hidden'); p2.classList.add('hidden');
+          q1.classList.remove('hidden'); q2.classList.add('hidden');
+          lbl.textContent = 'Paused';
+          wave.classList.remove('wave-active');
+          glow.style.transform = 'scale(1)';
+        }
+      }
+
+      function toggle() {
+        ensureContext();
+        if (isPlaying) {
+          isPlaying = false;
+          clearInterval(chordTimer);
+          if (usingCustomAudio) customEl.pause();
+        } else {
+          isPlaying = true;
+          if (usingCustomAudio) {
+            customEl.volume = parseFloat(document.getElementById('audioVolume').value);
+            customEl.play().catch(() => {});
+          } else {
+            playPadChord();
+            chordTimer = setInterval(playPadChord, 4200);
+          }
+        }
+        syncUI();
+      }
+
+      function setVolume(val) {
+        if (masterGain) masterGain.gain.value = val;
+        customEl.volume = val;
+      }
+
+      function loadFile(file) {
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        customEl.src = url;
+        usingCustomAudio = true;
+        document.getElementById('trackTitle').textContent = file.name.replace(/\.[^/.]+$/, '');
+        if (isPlaying) {
+          clearInterval(chordTimer);
+          customEl.play().catch(() => {});
+        } else {
+          toggle();
+        }
+      }
+
+      // Progress updater for music bar
+      let fakePct = 0;
+      setInterval(() => {
+        if (!isPlaying) return;
+        const bar = document.getElementById('musicProgress');
+        if (usingCustomAudio && customEl.duration) {
+          bar.style.width = `${(customEl.currentTime / customEl.duration) * 100}%`;
+        } else {
+          fakePct = (fakePct + 0.6) % 100;
+          bar.style.width = `${fakePct}%`;
+        }
+      }, 300);
+
+      return { toggle, setVolume, playChime, loadFile };
+    })();
+
+    document.getElementById('audioToggleBtn').addEventListener('click', AudioEngine.toggle);
+    document.getElementById('playerPlayBtn').addEventListener('click', AudioEngine.toggle);
+    document.getElementById('audioVolume').addEventListener('input', (e) => AudioEngine.setVolume(parseFloat(e.target.value)));
+    document.getElementById('customAudioInput').addEventListener('change', (e) => AudioEngine.loadFile(e.target.files[0]));
+
+    /* ----------------------------------------------------------------------
+       2. SCROLL REVEAL OBSERVER
+       ---------------------------------------------------------------------- */
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.14 });
+    document.querySelectorAll('.reveal').forEach((el) => revealObs.observe(el));
+
+    /* ----------------------------------------------------------------------
+       3. OPENING STARFIELD CANVAS & TIMED REVEALS
+       ---------------------------------------------------------------------- */
+    (function initStarfield() {
+      const canvas = document.getElementById('starfieldCanvas');
+      const ctx = canvas.getContext('2d');
+      let w, h, stars = [];
+
+      function resize() {
+        w = canvas.width = canvas.offsetWidth || window.innerWidth;
+        h = canvas.height = canvas.offsetHeight || window.innerHeight;
+        stars = Array.from({ length: 240 }, () => ({
+          x: (Math.random() - 0.5) * w * 2,
+          y: (Math.random() - 0.5) * h * 2,
+          z: Math.random() * w,
+          gold: Math.random() > 0.72,
+        }));
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function animate() {
+        ctx.fillStyle = 'rgba(4, 7, 17, 0.35)';
+        ctx.fillRect(0, 0, w, h);
+        const cx = w / 2, cy = h / 2;
+        for (const s of stars) {
+          s.z -= 1.25;
+          if (s.z <= 0) { s.z = w; s.x = (Math.random() - 0.5) * w * 2; s.y = (Math.random() - 0.5) * h * 2; }
+          const k = 280 / s.z;
+          const px = s.x * k + cx;
+          const py = s.y * k + cy;
+          const size = Math.max(0.5, (1 - s.z / w) * 2.6);
+          ctx.beginPath();
+          ctx.arc(px, py, size, 0, Math.PI * 2);
+          ctx.fillStyle = s.gold ? `rgba(245, 223, 162, ${1 - s.z / w})` : `rgba(250, 246, 240, ${(1 - s.z / w) * 0.85})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(animate);
+      }
+      animate();
+
+      // Timed poetic reveal sequence
+      const show = (id, delay) => setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) { el.style.opacity = '1'; el.style.transform = 'scale(1)'; }
+      }, delay);
+      show('openingLine1', 400);
+      show('openingLine2', 1300);
+      show('openingLine3', 2400);
+      show('openingLine4', 3500);
+      show('openingTitleBlock', 4500);
+    })();
+
+    /* ----------------------------------------------------------------------
+       4. INTERACTIVE ENVELOPE
+       ---------------------------------------------------------------------- */
+    const envelopeWrapper = document.getElementById('envelopeWrapper');
+    const envelopeShell = document.getElementById('envelopeShell');
+    const waxSealBtn = document.getElementById('waxSealBtn');
+    const envelopeLetter = document.getElementById('envelopeLetter');
+
+    function openEnvelope() {
+      if (envelopeWrapper.classList.contains('open')) return;
+      envelopeWrapper.classList.add('open');
+      waxSealBtn.style.opacity = '0';
+      setTimeout(() => {
+        waxSealBtn.classList.add('hidden');
+        envelopeLetter.classList.remove('hidden');
+        requestAnimationFrame(() => { envelopeLetter.style.opacity = '1'; });
+      }, 400);
+      AudioEngine.playChime();
+    }
+    envelopeShell.addEventListener('click', openEnvelope);
+    envelopeShell.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') openEnvelope(); });
+
+    /* ----------------------------------------------------------------------
+       5. CONFIDENTIAL REPORT STAMP & CONFETTI
+       ---------------------------------------------------------------------- */
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+      const pieces = Array.from({ length: 65 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 10,
+        vy: (Math.random() - 0.8) * 10,
+        color: ['#e8c97a', '#f4c2c2', '#faf6f0', '#f5dfa2'][Math.floor(Math.random() * 4)],
+        size: Math.random() * 6 + 3,
+        life: 100,
+      }));
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        for (const p of pieces) {
+          if (p.life <= 0) continue;
+          alive = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.18;
+          p.life--;
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = Math.max(0, p.life / 100);
+          ctx.fillRect(p.x, p.y, p.size, p.size * 0.6);
+        }
+        ctx.globalAlpha = 1;
+        if (alive) requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function triggerStamp() {
+      const stamp = document.getElementById('classifiedStamp');
+      stamp.classList.remove('stamp-animated');
+      void stamp.offsetWidth;
+      stamp.classList.add('stamp-animated');
+      launchConfetti();
+      AudioEngine.playChime();
+    }
+    document.getElementById('stampBtn').addEventListener('click', triggerStamp);
+
+    /* ----------------------------------------------------------------------
+       6. THE 2027 WISHES — 12 CHAPTERS
+       ---------------------------------------------------------------------- */
+    const wishesData = [
+      ['01', 'JANUARY', 'May this year begin with beautiful moments and endless happiness.', '#16203a'],
+      ['02', 'FEBRUARY', 'May you always feel loved and appreciated.', '#2e1b30'],
+      ['03', 'MARCH', 'May your dreams move closer to reality.', '#162b26'],
+      ['04', 'APRIL', 'May life surprise you in the sweetest ways.', '#2b2038'],
+      ['05', 'MAY', 'May you find happiness in little things.', '#1d2d2a'],
+      ['06', 'JUNE', 'May you always find peace and strength.', '#142233'],
+      ['07', 'JULY', 'May your confidence continue to grow.', '#2d2318'],
+      ['08', 'AUGUST', 'May every effort take you closer to your dreams.', '#261e30'],
+      ['09', 'SEPTEMBER', 'May you always believe in yourself.', '#1a2433'],
+      ['10', 'OCTOBER', 'May beautiful adventures find you.', '#2d1e24'],
+      ['11', 'NOVEMBER', 'May you feel appreciated every single day.', '#241e2e'],
+      ['12', 'DECEMBER', 'May you look back and feel proud of everything you\'ve achieved.', '#131d36'],
+    ];
+
+    const monthsGrid = document.getElementById('monthsGrid');
+    const wishesSection = document.getElementById('wishes');
+    const wishMonthLabel = document.getElementById('wishMonthLabel');
+    const wishText = document.getElementById('wishText');
+
+    wishesData.forEach(([num, name, text, bg], idx) => {
+      const btn = document.createElement('button');
+      btn.className = `month-btn h-16 sm:h-20 rounded-2xl border ${idx === 0 ? 'border-gold bg-gold/20 text-gold-light' : 'border-gold/25 bg-navy/50 text-ivory/75'} hover:border-gold hover:bg-gold/15 transition-all font-serif text-2xl sm:text-3xl tracking-wider`;
+      btn.textContent = num;
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.month-btn').forEach((b) => {
+          b.classList.remove('border-gold', 'bg-gold/20', 'text-gold-light');
+          b.classList.add('border-gold/25', 'bg-navy/50', 'text-ivory/75');
+        });
+        btn.classList.add('border-gold', 'bg-gold/20', 'text-gold-light');
+        btn.classList.remove('border-gold/25', 'bg-navy/50', 'text-ivory/75');
+        wishMonthLabel.textContent = name;
+        wishText.textContent = `“${text}”`;
+        wishesSection.style.background = `radial-gradient(circle at 50% 40%, ${bg} 0%, #040711 85%)`;
+        AudioEngine.playChime();
+      });
+      monthsGrid.appendChild(btn);
+    });
+
+    /* ----------------------------------------------------------------------
+       7. THREE.JS MOONLIT 3D LOTUS GARDEN
+       ---------------------------------------------------------------------- */
+    (function initLotusGarden() {
+      const container = document.getElementById('lotusCanvasContainer');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x060b19, 0.055);
+
+      const camera = new THREE.PerspectiveCamera(48, container.clientWidth / container.clientHeight, 0.1, 100);
+      camera.position.set(0, 4.2, 9.5);
+      let targetCamPos = new THREE.Vector3(0, 4.2, 9.5);
+      let targetLookAt = new THREE.Vector3(0, 0.4, 0);
+      const currentLookAt = new THREE.Vector3(0, 0.4, 0);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      container.appendChild(renderer.domElement);
+
+      // Lighting
+      scene.add(new THREE.AmbientLight(0x8899bb, 0.65));
+      const moonLight = new THREE.DirectionalLight(0xf5dfa2, 1.4);
+      moonLight.position.set(5, 10, 6);
+      scene.add(moonLight);
+
+      const rimLight = new THREE.PointLight(0xf4c2c2, 1.3, 18);
+      rimLight.position.set(-4, 4, -2);
+      scene.add(rimLight);
+
+      // Reflective Water Plane
+      const waterGeo = new THREE.PlaneGeometry(42, 42, 48, 48);
+      const waterMat = new THREE.MeshPhysicalMaterial({
+        color: 0x091326,
+        metalness: 0.78,
+        roughness: 0.16,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.12,
+      });
+      const water = new THREE.Mesh(waterGeo, waterMat);
+      water.rotation.x = -Math.PI / 2;
+      scene.add(water);
+
+      // Custom curved lotus petal builder
+      function createLotusFlower(scale = 1) {
+        const group = new THREE.Group();
+        const petalShape = new THREE.Shape();
+        petalShape.moveTo(0, 0);
+        petalShape.quadraticCurveTo(0.26, 0.35, 0, 0.85);
+        petalShape.quadraticCurveTo(-0.26, 0.35, 0, 0);
+        const petalGeo = new THREE.ShapeGeometry(petalShape, 12);
+
+        const outerMat = new THREE.MeshPhysicalMaterial({
+          color: 0xf4c2c2,
+          roughness: 0.32,
+          metalness: 0.05,
+          clearcoat: 0.35,
+          side: THREE.DoubleSide,
+        });
+        const innerMat = new THREE.MeshPhysicalMaterial({
+          color: 0xfaf6f0,
+          roughness: 0.25,
+          metalness: 0.02,
+          side: THREE.DoubleSide,
+        });
+
+        const layers = [
+          { count: 10, tilt: 1.15, mat: outerMat, s: 1.0 },
+          { count: 8, tilt: 0.78, mat: outerMat, s: 0.82 },
+          { count: 6, tilt: 0.42, mat: innerMat, s: 0.62 },
+        ];
+
+        layers.forEach((layer, li) => {
+          for (let i = 0; i < layer.count; i++) {
+            const p = new THREE.Mesh(petalGeo, layer.mat);
+            const angle = (i / layer.count) * Math.PI * 2 + li * 0.35;
+            p.rotation.order = 'YXZ';
+            p.rotation.y = angle;
+            p.rotation.x = layer.tilt;
+            p.scale.setScalar(layer.s);
+            group.add(p);
+          }
+        });
+
+        // Golden botanical center
+        const center = new THREE.Mesh(
+          new THREE.SphereGeometry(0.18, 16, 12),
+          new THREE.MeshStandardMaterial({ color: 0xe8c97a, roughness: 0.5, metalness: 0.2 })
+        );
+        center.position.y = 0.12;
+        center.scale.y = 0.6;
+        group.add(center);
+
+        group.scale.setScalar(scale);
+        return group;
+      }
+
+      // Lotus flowers & lily pads
+      const lotuses = [];
+      const flowerPositions = [
+        [0, 0.06, 0, 1.35],
+        [-2.8, 0.05, -1.6, 1.05],
+        [2.9, 0.05, -1.2, 1.12],
+        [-1.9, 0.05, 2.2, 0.92],
+        [2.1, 0.05, 2.5, 0.98],
+      ];
+
+      const padMat = new THREE.MeshStandardMaterial({ color: 0x2d4a3e, roughness: 0.65, side: THREE.DoubleSide });
+      flowerPositions.forEach(([x, y, z, s], i) => {
+        const f = createLotusFlower(s);
+        f.position.set(x, y, z);
+        f.userData = { baseY: y, phase: i * 1.4 };
+        scene.add(f);
+        lotuses.push(f);
+
+        const pad = new THREE.Mesh(new THREE.CircleGeometry(s * 0.95, 24, 0, Math.PI * 1.85), padMat);
+        pad.rotation.x = -Math.PI / 2;
+        pad.rotation.z = i * 1.1;
+        pad.position.set(x + 0.15, 0.015, z + 0.1);
+        scene.add(pad);
+      });
+
+      // Floating golden firefly particles
+      const particleCount = 120;
+      const pGeo = new THREE.BufferGeometry();
+      const pPos = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount; i++) {
+        pPos[i * 3] = (Math.random() - 0.5) * 14;
+        pPos[i * 3 + 1] = Math.random() * 4.5 + 0.2;
+        pPos[i * 3 + 2] = (Math.random() - 0.5) * 14;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0xf5dfa2, size: 0.08, transparent: true, opacity: 0.8 });
+      const particles = new THREE.Points(pGeo, pMat);
+      scene.add(particles);
+
+      // Camera Presets
+      const presets = {
+        macro: { pos: [0, 1.35, 2.2], look: [0, 0.35, 0] },
+        bloom: { pos: [-2.1, 2.1, 2.4], look: [-0.8, 0.3, -0.4] },
+        pond: { pos: [0, 4.2, 9.5], look: [0, 0.4, 0] },
+        garden: { pos: [6.5, 5.2, 8.2], look: [0, 0.2, 0] },
+      };
+
+      document.querySelectorAll('.cam-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = presets[btn.dataset.cam];
+          targetCamPos.set(...p.pos);
+          targetLookAt.set(...p.look);
+          document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('bg-gold/25'));
+          btn.classList.add('bg-gold/25');
+        });
+      });
+
+      // Click/Tap raycasting for lotus messages
+      const messages = [
+        'May your happiness bloom endlessly.',
+        'May your dreams blossom beautifully.',
+        'May life always bring you reasons to smile.',
+        'Keep growing, keep shining, keep blooming.',
+      ];
+      let msgIdx = 0;
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      const toast = document.getElementById('lotusMessageToast');
+      const toastText = document.getElementById('lotusMessageText');
+      let toastTimer;
+
+      renderer.domElement.addEventListener('click', (e) => {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(lotuses, true);
+        if (hits.length > 0) {
+          toastText.textContent = messages[msgIdx % messages.length];
+          msgIdx++;
+          toast.style.opacity = '1';
+          toast.style.transform = 'translate(-50%, -50%) scale(1)';
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translate(-50%, -50%) scale(0.95)';
+          }, 3000);
+          AudioEngine.playChime();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      // Render loop
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+
+        // Smooth camera glide
+        camera.position.lerp(targetCamPos, 0.035);
+        currentLookAt.lerp(targetLookAt, 0.035);
+        camera.lookAt(currentLookAt);
+
+        // Gentle breeze on lotus flowers
+        lotuses.forEach((f) => {
+          f.position.y = f.userData.baseY + Math.sin(t * 1.1 + f.userData.phase) * 0.03;
+          f.rotation.z = Math.sin(t * 0.7 + f.userData.phase) * 0.04;
+        });
+
+        // Water ripples
+        const pos = water.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i), y = pos.getY(i);
+          pos.setZ(i, Math.sin(x * 0.45 + t * 1.2) * 0.04 + Math.cos(y * 0.45 + t) * 0.04);
+        }
+        pos.needsUpdate = true;
+
+        // Drift particles
+        particles.rotation.y = t * 0.04;
+
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+
+    /* ----------------------------------------------------------------------
+       8. COMPLIMENT FLOWER BLOOM
+       ---------------------------------------------------------------------- */
+    document.getElementById('reminderBtn').addEventListener('click', () => {
+      document.getElementById('bloomFlowerWrap').classList.add('flower-bloomed');
+      const msg = document.getElementById('reminderMessage');
+      msg.style.opacity = '1';
+      msg.style.transform = 'translateY(0)';
+      AudioEngine.playChime();
+    });
+
+    /* ----------------------------------------------------------------------
+       9. DRIFTING PETALS (EMBRACE SECTION)
+       ---------------------------------------------------------------------- */
+    (function initPetals() {
+      const canvas = document.getElementById('petalsCanvas');
+      const ctx = canvas.getContext('2d');
+      let w, h, petals = [];
+      function resize() {
+        w = canvas.width = canvas.offsetWidth || window.innerWidth;
+        h = canvas.height = canvas.offsetHeight || window.innerHeight;
+        petals = Array.from({ length: 32 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 5 + 3,
+          vx: Math.random() * 0.6 - 0.3,
+          vy: Math.random() * 0.7 + 0.4,
+          rot: Math.random() * Math.PI * 2,
+        }));
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of petals) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += 0.01;
+          if (p.y > h + 10) { p.y = -10; p.x = Math.random() * w; }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = 'rgba(244, 194, 194, 0.45)';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    /* ----------------------------------------------------------------------
+       10. GOLDEN FIREWORKS FINALE
+       ---------------------------------------------------------------------- */
+    (function initFireworks() {
+      const canvas = document.getElementById('fireworksCanvas');
+      const ctx = canvas.getContext('2d');
+      let w, h, particles = [];
+      function resize() {
+        w = canvas.width = canvas.offsetWidth || window.innerWidth;
+        h = canvas.height = canvas.offsetHeight || window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function burst() {
+        const cx = Math.random() * w * 0.7 + w * 0.15;
+        const cy = Math.random() * h * 0.42 + h * 0.12;
+        const colors = ['#f5dfa2', '#e8c97a', '#f4c2c2', '#faf6f0'];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        for (let i = 0; i < 42; i++) {
+          const angle = (i / 42) * Math.PI * 2;
+          const speed = Math.random() * 2.8 + 1.2;
+          particles.push({
+            x: cx, y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            color, life: 1,
+          });
+        }
+      }
+      setInterval(burst, 1900);
+      burst();
+
+      function animate() {
+        ctx.fillStyle = 'rgba(4, 7, 17, 0.22)';
+        ctx.fillRect(0, 0, w, h);
+        particles = particles.filter((p) => p.life > 0.02);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.025;
+          p.life -= 0.014;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.life;
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+
+    /* ----------------------------------------------------------------------
+       11. REPLAY JOURNEY
+       ---------------------------------------------------------------------- */
+    document.getElementById('replayBtn').addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
+```
